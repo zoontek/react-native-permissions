@@ -47,10 +47,13 @@ android {
     }
     sourceSets {
         main {
+            // AGP built-in Kotlin only compiles .kt files from kotlin.srcDirs
             if (isNewArchitectureEnabled()) {
                 java.srcDirs += ["src/newarch"]
+                kotlin.srcDirs += ["src/newarch"]
             } else {
                 java.srcDirs += ["src/oldarch"]
+                kotlin.srcDirs += ["src/oldarch"]
             }
         }
     }
