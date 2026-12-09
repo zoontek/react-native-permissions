@@ -294,7 +294,7 @@ export default ({config}: ConfigContext): ExpoConfig => ({
 
 ### Windows
 
-Open the project solution file from the `windows` folder. In the app project open `Package.appxmanifest` file. From there you can select which capabilites you want your app to support.
+Open the project solution file from the `windows` folder. In the app project open `Package.appxmanifest` file. From there you can select which capabilities you want your app to support.
 
 ## 🆘 Manual linking
 
@@ -440,7 +440,7 @@ The user experience (UX) is excellent on iOS and acceptable on Android, consider
 > - The app is terminated (e.g. swiped away or force-closed).
 > - The app is backgrounded and unused.
 >
-> The exact timing may vary depending on the Android version and device. For more informations, see the official [Android 11 permissions documentation](https://developer.android.com/about/versions/11/privacy/permissions#one-time-permission).
+> The exact timing may vary depending on the Android version and device. For more information, see the official [Android 11 permissions documentation](https://developer.android.com/about/versions/11/privacy/permissions#one-time-permission).
 
 ## API
 
