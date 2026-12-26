@@ -2,11 +2,17 @@ import type {Contract} from './contract';
 import {RESULTS} from './results';
 import type {PermissionStatus} from './types';
 import {
+  canScheduleExactAlarms,
+  canUseFullScreenIntent,
   checkLocationAccuracy,
   openContactPicker,
   openPhotoPicker,
   requestLocationAccuracy,
 } from './unsupportedMethods';
+
+const openSettings: Contract['openSettings'] = async () => {
+  throw new Error('Not supported on this platform');
+};
 
 const check: Contract['check'] = async () => {
   return RESULTS.UNAVAILABLE;
@@ -27,15 +33,15 @@ const checkMultiple: Contract['checkMultiple'] = async (permissions) => {
 };
 
 export const methods: Contract = {
-  canScheduleExactAlarms: Promise.reject,
-  canUseFullScreenIntent: Promise.reject,
+  canScheduleExactAlarms,
+  canUseFullScreenIntent,
   check,
   checkLocationAccuracy,
   checkMultiple,
   checkNotifications,
   openContactPicker,
   openPhotoPicker,
-  openSettings: Promise.reject,
+  openSettings,
   request: check,
   requestLocationAccuracy,
   requestMultiple: checkMultiple,
