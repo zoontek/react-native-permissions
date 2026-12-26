@@ -78,6 +78,32 @@ test('deletes a stale react-native-permissions.json when no iOS permission is li
   }
 });
 
+test('removes its Podfile changes when no iOS permission is listed', async () => {
+  const podfilePath = path.join(platformProjectRoot, 'Podfile');
+  const emptyProps: PluginProps[] = [undefined, {iosPermissions: []}];
+
+  for (const props of emptyProps) {
+    await runIosMod({iosPermissions: ['Camera']});
+    assert.notEqual(fs.readFileSync(podfilePath, 'utf8'), podfile);
+
+    await runIosMod(props);
+    assert.equal(fs.readFileSync(podfilePath, 'utf8'), podfile);
+  }
+});
+
+test('keeps the code that another plugin generated with the same tag', async () => {
+  const podfilePath = path.join(platformProjectRoot, 'Podfile');
+  const contents = `${podfile}# @generated begin setup - expo prebuild (DO NOT MODIFY) sync-0
+setup_something_else!
+# @generated end setup
+`;
+
+  fs.writeFileSync(podfilePath, contents);
+  await runIosMod();
+
+  assert.equal(fs.readFileSync(podfilePath, 'utf8'), contents);
+});
+
 test('edits the Podfile exactly like the CocoaPods-only plugin did', async () => {
   // Output of the plugin before Swift Package Manager support (commit 4f9f820)
   const expected = `require File.join(File.dirname(\`node --print "require.resolve('react-native/package.json')"\`), "scripts/react_native_pods")
