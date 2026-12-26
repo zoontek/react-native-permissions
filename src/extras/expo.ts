@@ -18,6 +18,24 @@ type PermissionsPluginConfig = {
   iosPermissions?: IosPermission[];
 };
 
+// Without `expo prebuild --clean`, the Podfile still has what the last prebuild added
+const removePodfileSetup = async (filePath: string): Promise<void> => {
+  const src = await readFile(filePath, 'utf8');
+
+  // The tags are generic, so make sure the generated code is ours
+  if (!/@generated begin setup -.*\r?\nsetup_permissions\(/.test(src)) {
+    return;
+  }
+
+  const withoutSetup = CodeGenerator.removeContents({src, tag: 'setup'});
+  const withoutRequire = CodeGenerator.removeContents({
+    src: withoutSetup.contents,
+    tag: 'require',
+  });
+
+  await writeFile(filePath, withoutRequire.contents, 'utf-8');
+};
+
 const plugin: ConfigPlugin<Partial<PermissionsPluginConfig> | undefined> = (
   expoConfig,
   {iosPermissions} = {},
@@ -27,15 +45,19 @@ const plugin: ConfigPlugin<Partial<PermissionsPluginConfig> | undefined> = (
     async (config): Promise<ExportedConfigWithProps<unknown>> => {
       const {platformProjectRoot} = config.modRequest;
       const swiftPmFilePath = join(platformProjectRoot, 'react-native-permissions.json');
+      const filePath = join(platformProjectRoot, 'Podfile');
 
       if (iosPermissions == null || iosPermissions.length === 0) {
         await rm(swiftPmFilePath, {force: true});
+
+        if (existsSync(filePath)) {
+          await removePodfileSetup(filePath);
+        }
+
         return config;
       }
 
       await writeFile(swiftPmFilePath, JSON.stringify(iosPermissions, null, 2) + '\n', 'utf-8');
-
-      const filePath = join(platformProjectRoot, 'Podfile');
 
       if (!existsSync(filePath)) {
         return config;
